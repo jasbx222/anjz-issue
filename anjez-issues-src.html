@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تقرير مشاكل تطبيق أنجز — 2 ديسمبر 2026</title>
+<style>
+  :root{
+    --navy:#0b1a6b; --navy-2:#13248a; --ink:#141a33; --muted:#5d6480;
+    --line:#e3e6f0; --bg:#f4f5fa; --card:#ffffff;
+    --crit:#c62828; --crit-bg:#fdecec;
+    --high:#d9480f; --high-bg:#fff1e8;
+    --med:#b7791f; --med-bg:#fdf6e3;
+    --low:#2f6f4f; --low-bg:#e9f5ee;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.8;font-size:16px}
+  img{max-width:100%;display:block}
+  code{font-family:Consolas,"Courier New",monospace;background:#eef0f7;padding:1px 6px;border-radius:6px;font-size:.88em;direction:ltr;unicode-bidi:embed}
+
+  /* Header */
+  header{background:var(--navy);color:#fff;padding:48px 24px 72px;border-radius:0 0 32px 32px}
+  .wrap{max-width:1100px;margin:0 auto}
+  header .kicker{opacity:.75;font-size:.95rem;margin:0}
+  header h1{margin:6px 0 10px;font-size:2rem;line-height:1.4}
+  header p.lead{margin:0;max-width:720px;opacity:.9}
+  .meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:18px;font-size:.92rem;opacity:.85}
+
+  /* Summary */
+  .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:-44px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:0 6px 18px rgba(11,26,107,.06)}
+  .stat b{display:block;font-size:1.9rem;line-height:1.2}
+  .stat span{color:var(--muted);font-size:.92rem}
+  .stat.crit b{color:var(--crit)} .stat.high b{color:var(--high)} .stat.med b{color:var(--med)} .stat.low b{color:var(--low)}
+
+  section.block{margin-top:40px}
+  h2.sec{font-size:1.35rem;margin:0 0 14px;color:var(--navy)}
+
+  /* TOC table */
+  table.toc{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  table.toc th,table.toc td{padding:11px 14px;text-align:right;border-bottom:1px solid var(--line);font-size:.95rem;vertical-align:top}
+  table.toc th{background:#f0f2f9;color:var(--muted);font-weight:600}
+  table.toc tr:last-child td{border-bottom:0}
+  table.toc a{color:var(--navy);text-decoration:none;font-weight:600}
+  table.toc a:hover{text-decoration:underline}
+
+  /* Badges */
+  .badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:700;white-space:nowrap}
+  .b-crit{color:var(--crit);background:var(--crit-bg)}
+  .b-high{color:var(--high);background:var(--high-bg)}
+  .b-med{color:var(--med);background:var(--med-bg)}
+  .b-low{color:var(--low);background:var(--low-bg)}
+  .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;background:#eef0f7;color:var(--muted);white-space:nowrap}
+
+  /* Issue card */
+  article.issue{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-top:22px;overflow:hidden;scroll-margin-top:16px}
+  .issue-head{display:flex;gap:14px;align-items:flex-start;padding:20px 22px;border-bottom:1px solid var(--line)}
+  .num{flex:none;width:42px;height:42px;border-radius:12px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:1.1rem}
+  .issue-head h3{margin:0 0 6px;font-size:1.2rem;line-height:1.5}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .issue-body{display:grid;grid-template-columns:280px 1fr;gap:26px;padding:22px}
+  .shots{display:flex;flex-direction:column;gap:14px}
+  figure{margin:0}
+  figure img{border-radius:18px;border:6px solid #1b1f2e;box-shadow:0 8px 20px rgba(0,0,0,.12);cursor:zoom-in;background:#fff}
+  figcaption{font-size:.82rem;color:var(--muted);margin-top:6px;text-align:center}
+  .details h4{margin:16px 0 4px;font-size:1rem;color:var(--navy)}
+  .details h4:first-child{margin-top:0}
+  .details p{margin:0}
+  .details ol,.details ul{margin:4px 0 0;padding-inline-start:22px}
+  .details li{margin:2px 0}
+  .box{border-radius:10px;padding:10px 14px;margin-top:6px}
+  .box.actual{background:var(--crit-bg)}
+  .box.expected{background:var(--low-bg)}
+  .box.fix{background:#eef1fb}
+  .quote{border-inline-start:3px solid var(--navy);padding:4px 12px;margin-top:6px;color:var(--muted);background:#f7f8fc;border-radius:0 8px 8px 0}
+
+  /* Appendix gallery */
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+  .gallery figure img{border-width:4px;border-radius:14px}
+
+  footer{margin:48px 0 40px;color:var(--muted);font-size:.9rem;text-align:center}
+
+  /* Lightbox */
+  #lb{position:fixed;inset:0;background:rgba(10,12,25,.88);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;cursor:zoom-out}
+  #lb.open{display:flex}
+  #lb img{max-height:94vh;max-width:94vw;border-radius:16px}
+
+  @media (max-width:760px){
+    header h1{font-size:1.5rem}
+    .issue-body{grid-template-columns:1fr}
+    .shots{flex-direction:row;overflow-x:auto}
+    .shots figure{flex:0 0 220px}
+    table.toc .hide-sm{display:none}
+  }
+  @media print{
+    body{background:#fff}
+    header{border-radius:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    article.issue{break-inside:avoid}
+    #lb{display:none!important}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="kicker">تقرير اختبار — تطبيق الموبايل</p>
+    <h1>مشاكل تطبيق «أنجز» (Anjez)</h1>
+    <p class="lead">جرد مرتّب لكل المشاكل التي ظهرت أثناء تجربة التطبيق على أندرويد بتاريخ 2 ديسمبر، مع صورة كل مشكلة، خطوات تكرارها، المتوقع، السبب المرجّح، والحل المقترح. المشاكل مرتّبة حسب الخطورة.</p>
+    <div class="meta">
+      <span>📅 2 ديسمبر 2026</span>
+      <span>📱 Android</span>
+      <span>🧪 عدد المشاكل: 11</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="summary">
+    <div class="stat crit"><b>4</b><span>حرجة — تمنع الاستخدام</span></div>
+    <div class="stat high"><b>3</b><span>عالية — تكسر وظيفة</span></div>
+    <div class="stat med"><b>3</b><span>متوسطة — تجربة مستخدم</span></div>
+    <div class="stat low"><b>1</b><span>منخفضة — نصوص وتنسيق</span></div>
+  </div>
+
+  <section class="block">
+    <h2 class="sec">فهرس المشاكل</h2>
+    <table class="toc">
+      <thead><tr><th>#</th><th>المشكلة</th><th class="hide-sm">الشاشة</th><th>الخطورة</th><th class="hide-sm">الجهة</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><a href="#i1">خطأ <code>Attempt to read property "id" on null</code> في الرئيسية</a></td><td class="hide-sm">الرئيسية</td><td><span class="badge b-crit">حرجة</span></td><td class="hide-sm">Backend</td></tr>
+        <tr><td>2</td><td><a href="#i2">لا يمكن إنشاء مشروع: «اسم العميل» إجباري وقائمة العملاء فارغة</a></td><td class="hide-sm">إضافة مشروع</td><td><span class="badge b-crit">حرجة</span></td><td class="hide-sm">Backend + App</td></tr>
+        <tr><td>3</td><td><a href="#i3">المسار <code>client/v1/report/financial-accounts</code> غير موجود</a></td><td class="hide-sm">الحسابات + بروفايل</td><td><span class="badge b-crit">حرجة</span></td><td class="hide-sm">Backend</td></tr>
+        <tr><td>4</td><td><a href="#i4">شاشة «الخطة الحالية» تعطي خطأ id on null وتبقى تحمّل للأبد</a></td><td class="hide-sm">الخطة الحالية</td><td><span class="badge b-crit">حرجة</span></td><td class="hide-sm">Backend + App</td></tr>
+        <tr><td>5</td><td><a href="#i5">إضافة عضو فريق لا تضيف شيئًا</a></td><td class="hide-sm">التابعين للعميل</td><td><span class="badge b-high">عالية</span></td><td class="hide-sm">Backend + App</td></tr>
+        <tr><td>6</td><td><a href="#i6">حقل «رقم الهاتف» معطّل في تعديل البروفايل</a></td><td class="hide-sm">بروفايل</td><td><span class="badge b-high">عالية</span></td><td class="hide-sm">App</td></tr>
+        <tr><td>7</td><td><a href="#i7">رسائل التحقق عامة وبالإنجليزي ولا تحدد الحقل</a></td><td class="hide-sm">إضافة مشروع</td><td><span class="badge b-high">عالية</span></td><td class="hide-sm">App + Backend</td></tr>
+        <tr><td>8</td><td><a href="#i8">حقول نموذج المشروع غير واضحة (لا تبدو كحقول إدخال)</a></td><td class="hide-sm">إضافة مشروع</td><td><span class="badge b-med">متوسطة</span></td><td class="hide-sm">تصميم</td></tr>
+        <tr><td>9</td><td><a href="#i9">حقل «الحالة» مكرر رغم اختيارها من الرئيسية</a></td><td class="hide-sm">إضافة مشروع</td><td><span class="badge b-med">متوسطة</span></td><td class="hide-sm">تصميم + App</td></tr>
+        <tr><td>10</td><td><a href="#i10">رسائل الخطأ تعرض نص السيرفر الخام للمستخدم</a></td><td class="hide-sm">كل التطبيق</td><td><span class="badge b-med">متوسطة</span></td><td class="hide-sm">App</td></tr>
+        <tr><td>11</td><td><a href="#i11">أخطاء إملائية ونصوص إنجليزية في الواجهة</a></td><td class="hide-sm">متعدد</td><td><span class="badge b-low">منخفضة</span></td><td class="hide-sm">App</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">تفاصيل المشاكل</h2>
+
+    <!-- 1 -->
+    <article class="issue" id="i1">
+      <div class="issue-head">
+        <div class="num">1</div>
+        <div>
+          <h3>خطأ <code>Attempt to read property "id" on null</code> عند فتح الرئيسية</h3>
+          <div class="chips"><span class="badge b-crit">حرجة</span><span class="tag">الرئيسية</span><span class="tag">Backend</span></div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="shots">
+          <figure><img src="images/2.jpg" alt="خطأ id on null في الرئيسية"><figcaption>الرئيسية — 12:46 م</figcaption></figure>
+        </div>
+        <div class="details">
+          <h4>الوصف</h4>
+          <p>عند فتح التطبيق على تبويب «الرئيسية» تظهر نافذة «حدث خطأ ما!» برسالة <code>Attempt to read property "id" on null</code>، والشاشة تبقى فارغة: لا مشاريع ولا فلاتر حالة (يظهر زر «الكل» فقط).</p>
+          <h4>خطوات التكرار</h4>
+          <ol><li>تسجيل الدخول بحساب جديد / بدون بيانات.</li><li>فتح تبويب «الرئيسية».</li></ol>
+          <h4>النتيجة الحالية</h4>
+          <div class="box actual">نافذة خطأ، ولا تُحمَّل المشاريع ولا الحالات.</div>
+          <h4>النتيجة المتوقعة</h4>
+          <div class="box expected">تُحمَّل الرئيسية، وإن لم توجد مشاريع تظهر حالة فارغة «لا يوجد مشاريع» مع زر إضافة (كما في الصورة الصحيحة لاحقًا بالمشكلة 9).</div>
+          <h4>السبب المرجّح</h4>
+          <p>الرسالة هي خطأ PHP 8 من السيرفر (Laravel): الكود يقرأ <code>-&gt;id</code> من علاقة قيمتها <code>null</code>، غالبًا علاقة الشركة / الاشتراك / الخطة الخاصة بالمستخدم (نفس الخطأ يظهر في شاشة الخطة — المشكلة 4).</p>
+          <h4>الحل المقترح</h4>
+          <div class="box fix">في الـ API: التحقق من وجود العلاقة قبل القراءة (<code>$user-&gt;plan?-&gt;id</code>) أو إنشاء اشتراك/خطة افتراضية عند التسجيل. وإرجاع قائمة فارغة بدل 500.</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 2 -->
+    <article class="issue" id="i2">
+      <div class="issue-head">
+        <div class="num">2</div>
+        <div>
+          <h3>لا يمكن إنشاء مشروع: «اسم العميل» إجباري لكن قائمة العملاء فارغة ولا طريقة لإضافة عميل من النموذج</h3>
+          <div class="chips"><span class="badge b-crit">حرجة</span><span class="tag">إضافة مشروع</span><span class="tag">Backend + App</span></div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="shots">
+          <figure><img src="images/6.jpg" alt="customer id field is required"><figcaption>رفض الحفظ رغم تعبئة الوصف والوسوم</figcaption></figure>
+          <figure><img src="images/16.jpg" alt="محادثة عن قائمة العملاء الفارغة"><figcaption>زر + بجانب «اسم العميل» يفتح قائمة فارغة</figcaption></figure>
+        </div>
+        <div class="details">
+          <h4>الوصف</h4>
+          <p>عند الضغط على <b>+</b> بجانب «اسم العميل» تفتح قائمة فارغة، ولا يوجد زر «إضافة عميل جديد» من داخل النموذج. وعند الضغط على «إضافة» يرفض السيرفر الحفظ برسالة <code>The customer id field is required. (and 1 more error)</code>. النتيجة: المستخدم الجديد <b>لا يستطيع إنشاء أول مشروع أبدًا</b>.</p>
+          <h4>خطوات التكرار</h4>
+          <ol><li>الرئيسية ← «إضافة مشروع جديد».</li><li>إرفاق ملف، كتابة وصف ووسم.</li><li>الضغط على + بجانب «اسم العميل» ← القائمة فارغة.</li><li>الضغط على «إضافة».</li></ol>
+          <h4>النتيجة الحالية</h4>
+          <div class="box actual">خطأ <code>customer id field is required</code> + خطأ آخر غير معروض، والمشروع لا يُحفظ.</div>
+          <h4>النتيجة المتوقعة</h4>
+          <div class="box expected">إمكانية إضافة عميل جديد مباشرة من نافذة اختيار العميل (Quick Add)، أو رسالة واضحة: «لا يوجد عملاء، أضف عميلًا من صفحة العملاء» مع رابط.</div>
+          <h4>من المحادثة</h4>
+          <div class="quote">«ديجيبلي لست فاضية للعملاء منين اضيفهم؟» — والرد أن العملاء يُضافون من صفحة العملاء في البروفايل، وهذا غير ظاهر للمستخدم داخل النموذج.</div>
+          <h4>الحل المقترح</h4>
+          <div class="box fix">
+            <ul>
+              <li>إضافة زر «+ عميل جديد» داخل قائمة اختيار العميل، وحالة فارغة توضح الخطوة.</li>
+              <li>تحديد الحقل الإجباري بنجمة (*) في الواجهة.</li>
+              <li>مراجعة: هل يجب أن يكون العميل إجباريًا فعلًا عند إنشاء المشروع؟ إن لا، اجعله اختياريًا في الـ validation.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 3 -->
+    <article class="issue" id="i3">
+      <div class="issue-head">
+        <div class="num">3</div>
+        <div>
+          <h3>المسار <code>client/v1/report/financial-accounts</code> غير موجود (404)</h3>
+          <div class="chips"><span class="badge b-crit">حرجة</span><span class="tag">الحسابات</span><span class="tag">بروفايل</span><span class="tag">Backend</span></div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="shots">
+          <figure><img src="images/9.jpg" alt="تبويب الحسابات"><figcaption>تبويب «الحسابات»</figcaption></figure>
+          <figure><img src="images/7.jpg" alt="تبويب بروفايل"><figcaption>تبويب «بروفايل»</figcaption></figure>
+        </div>
+        <div class="details">
+          <h4>الوصف</h4>
+          <p>عند فتح تبويب «الحسابات» أو تبويب «بروفايل» يظهر الخطأ: <code>The route client/v1/report/financial-accounts could not be found.</code> شاشة الحسابات المالية لا تعرض أي قائمة، والرصيد يظهر <b>0 د.ع</b>.</p>
+          <h4>خطوات التكرار</h4>
+          <ol><li>فتح تبويب «الحسابات» من الشريط السفلي.</li><li>أو فتح تبويب «بروفايل».</li></ol>
+          <h4>النتيجة الحالية</h4>
+          <div class="box actual">الـ API يرجع 404 لأن الـ route غير معرّف على السيرفر، فتفشل الشاشتان.</div>
+          <h4>النتيجة المتوقعة</h4>
+          <div class="box expected">تُحمَّل قائمة الحسابات المالية والرصيد الإجمالي بشكل صحيح.</div>
+          <h4>السبب المرجّح</h4>
+          <p>إما أن الـ endpoint لم يُرفع على السيرفر الحالي، أو أن اسمه مختلف (مثلًا <code>reports</code> بدل <code>report</code>، أو بدون prefix <code>client/v1</code>). شاشة البروفايل تستدعي نفس الـ endpoint (ربما لعرض بطاقة الخطة/الرصيد) فتفشل هي أيضًا.</p>
+          <h4>الحل المقترح</h4>
+          <div class="box fix">مطابقة المسار بين التطبيق والـ backend (<code>php artisan route:list | grep financial</code>)، ورفع الـ route إن كان ناقصًا. وفي البروفايل: فشل هذا الطلب يجب ألا يمنع عرض بقية الصفحة.</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 4 -->
+    <article class="issue" id="i4">
+      <div class="issue-head">
+        <div class="num">4</div>
+        <div>
+          <h3>شاشة «الخطة الحالية»: خطأ <code>id on null</code> وتحميل لا ينتهي</h3>
+          <div class="chips"><span class="badge b-crit">حرجة</span><span class="tag">الخطة الحالية</span><span class="tag">Backend + App</span></div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="shots">
+          <figure><img src="images/10.jpg" alt="الخطة الحالية"><figcaption>الخطة الحالية — 1:51 م</figcaption></figure>
+        </div>
+        <div class="details">
+          <h4>الوصف</h4>
+          <p>بطاقة الخطة تعرض «Standard Plan» مع شارة «لا توجد بيانات» وتاريخ «من / إلى» فارغ (-). وتظهر نافذة <code>Attempt to read property "id" on null</code>، ومؤشر التحميل في أسفل الشاشة يبقى يدور بلا نهاية، فلا تظهر الخطط والأسعار ولا الخدمات والإضافات.</p>
+          <h4>خطوات التكرار</h4>
+          <ol><li>بروفايل ← الخطة الحالية / «اطّلع على الخطط».</li></ol>
+          <h4>النتيجة الحالية</h4>
+          <div class="box actual">خطأ + spinner دائم + لا توجد قائمة خطط.</div>
+          <h4>النتيجة المتوقعة</h4>
+          <div class="box expected">عرض الخطة الحالية بتواريخها (أو «لا يوجد اشتراك» بوضوح) وعرض قائمة الخطط المتاحة للترقية.</div>
+          <h4>السبب المرجّح</h4>
+          <p>نفس سبب المشكلة 1: المستخدم ليس له اشتراك فعّال، والـ API يقرأ <code>subscription-&gt;id</code> دون فحص. والتطبيق لا يوقف مؤشر التحميل عند فشل الطلب.</p>
+          <h4>الحل المقترح</h4>
+          <div class="box fix">Backend: معالجة حالة عدم وجود اشتراك. App: إيقاف الـ loading في حالة الخطأ (<code>finally</code>) وعرض زر «إعادة المحاولة».</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 5 -->
+    <article class="issue" id="i5">
+      <div class="issue-head">
+        <div class="num">5</div>
+        <div>
+          <h3>إضافة عضو فريق لا تضيف شيئًا</h3>
+          <div class="chips"><span class="badge b-high">عالية</span><span class="tag">التابعين للعميل</span><span class="tag">Backend + App</span></div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="shots">
+          <figure><img src="images/1.jpg" alt="إضافة عضو فريق"><figcaption>نافذة «إضافة عضو فريق»</figcaption></figure>
+        </div>
+        <div class="details">
+          <h4>الوصف</h4>
+          <p>في شاشة «التابعين للعميل» تم تعبئة اسم العضو، البريد، المسمى الوظيفي، كلمة المرور، واختيار الدور «عضو فريق» ثم الضغط على «تأكيد»، لكن <b>لا يُضاف أي عضو</b> للقائمة ولا تظهر رسالة نجاح أو خطأ. يظهر فقط «Refresh completed» في الخلفية والقائمة فارغة.</p>
+          <h4>خطوات التكرار</h4>
+          <ol><li>بروفايل ← المساعدين / التابعين للعميل.</li><li>إضافة عضو ← تعبئة كل الحقول ← «تأكيد».</li></ol>
+          <h4>النتيجة الحالية</h4>
+          <div class="box actual">لا شيء يحدث؛ القائمة تبقى فارغة دون أي رسالة.</div>
+          <h4>النتيجة المتوقعة</h4>
+          <div class="box expected">يُضاف العضو ويظهر في القائمة مع رسالة «تمت الإضافة»، أو رسالة خطأ واضحة (مثلًا البريد مستخدم مسبقًا / تجاوز حد الخطة).</div>
+          <h4>للفحص</h4>
+          <ul>
+            <li>هل الطلب يصل للسيرفر أصلًا؟ وما الـ response؟</li>
+            <li>هل الفشل مرتبط بالخطة (حد عدد الأعضاء) وبمشكلة الاشتراك null؟</li>
+            <li>هل القائمة تُحدَّث بعد الإضافة (refresh) أم تعتمد على cache قديم؟</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- 6 -->
+    <article class="issue" id="i6">
+      <div class="issue-head">
+        <div class="num">6</div>
+        <div>
+          <h3>حقل «رقم الهاتف» معطّل في تعديل البروفايل</h3>
+          <div class="chips"><span class="badge b-high">عالية</span><span class="tag">بروفايل</span><span class="tag">App</span></div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="shots">
+          <figure><img src="images/11.jpg" alt="تعديل البروفايل"><figcaption>شاشة «بروفايل» — 1:55 م</figcaption></figure>
+          <figure><img src="images/12.jpg" alt="تحديد الحقل"><figcaption>الحقل المعطّل محدد بالأحمر</figcaption></figure>
+        </div>
+        <div class="details">
+          <h4>الوصف</h4>
+          <p>في شاشة تعديل البروفايل حقل «رقم الهاتف» فارغ ولا يمكن الكتابة فيه (disabled)، بينما الاسم والبريد ظاهرة. المستخدم لا يستطيع إضافة رقمه.</p>
+          <h4>النتيجة الحالية</h4>
+          <div class="box actual">الضغط على الحقل لا يفتح الكيبورد.</div>
+          <h4>النتيجة المتوقعة</h4>
+          <div class="box expected">حقل قابل للتعديل بلوحة أرقام، مع التحقق من صيغة الرقم. وإن كان التعطيل مقصودًا (مثلًا الرقم يُغيَّر بـ OTP فقط) يجب توضيح ذلك بنص مساعد أو زر «تغيير الرقم».</div>
+          <h4>من المحادثة</h4>
+          <div class="quote">«هذا صاير ديسبلد ما اكدر اكتب شي بي»</div>
+          <h4>الحل المقترح</h4>
+          <div class="box fix">إزالة <code>enabled: false</code> / <code>readOnly</code> عن الحقل، وتعيين <code>keyboardType: phone</code>، والتأكد أن الـ API يقبل حقل <code>phone</code> في طلب التحديث.</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 7 -->
+    <article class="issue" id="i7">
+      <div class="issue-head">
+        <div class="num">7</div>
+        <div>
+          <h3>رسائل التحقق عامة وبالإنجليزي ولا تحدد الحقل الناقص</h3>
+          <div class="chips"><span class="badge b-high">عالية</span><span class="tag">إضافة مشروع</span><span class="tag">App + Backend</span></div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="shots">
+          <figure><img src="images/3.jpg" alt="description field is required"><figcaption>«and 4 more errors»</figcaption></figure>
+        </div>
+        <div class="details">
+          <h4>الوصف</h4>
+          <p>عند الضغط على «إضافة» بدون تعبئة كل الحقول تظهر نافذة <code>The description field is required. (and 4 more errors)</code> ونفس النص في شريط أحمر أسفل الشاشة. المستخدم لا يعرف ما هي الأخطاء الأربعة الأخرى، والرسالة بالإنجليزي في تطبيق عربي، ولا يتم تمييز الحقول الناقصة بالأحمر.</p>
+          <h4>النتيجة الحالية</h4>
+          <div class="box actual">رسالة واحدة + «و4 أخطاء أخرى» مخفية + رسالة مكررة (نافذة وشريط معًا).</div>
+          <h4>النتيجة المتوقعة</h4>
+          <div class="box expected">
+            <ul>
+              <li>تحقق محلي في التطبيق قبل الإرسال.</li>
+              <li>كل حقل ناقص يتلوّن بالأحمر مع رسالة عربية تحته («وصف المعاملة مطلوب»).</li>
+              <li>التمرير تلقائيًا لأول حقل فيه خطأ.</li>
+              <li>رسالة واحدة فقط (ليس نافذة + شريط).</li>
+            </ul>
+          </div>
+          <h4>الحل المقترح</h4>
+          <div class="box fix">Backend: تفعيل الترجمة العربية لرسائل الـ validation (<code>lang/ar/validation.php</code> + أسماء الحقول بالعربي) وإرجاع كائن <code>errors</code> كاملًا. App: قراءة <code>errors</code> وربط كل رسالة بحقلها.</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 8 -->
+    <article class="issue" id="i8">
+      <div class="issue-head">
+        <div class="num">8</div>
+        <div>
+          <h3>حقول نموذج «إضافة مشروع» غير واضحة — لا تبدو كحقول إدخال</h3>
+          <div class="chips"><span class="badge b-med">متوسطة</span><span class="tag">إضافة مشروع</span><span class="tag">تصميم</span></div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="shots">
+          <figure><img src="images/5.jpg" alt="نموذج إضافة مشروع"><figcaption>النموذج كاملًا</figcaption></figure>
+          <figure><img src="images/4.jpg" alt="حقل المبالغ المدفوعة"><figcaption>الإطار يظهر فقط عند التركيز وبحجم صغير</figcaption></figure>
+        </div>
+        <div class="details">
+          <h4>الوصف</h4>
+          <p>حقول «قيمة المشروع»، «المبالغ المدفوعة»، «نوع المعاملة» و«وصف المعاملة» تظهر كنص رمادي باهت في سطر، بدون إطار أو خلفية، فلا يعرف المستخدم أنها حقول قابلة للكتابة. عند الضغط يظهر إطار بيضوي صغير جدًا (عرض ~ثلث الشاشة) لا يتناسق مع بقية الحقول ذات الإطار (الحالة، الملفات، التصنيف).</p>
+          <ul>
+            <li>خليط من نمطين في نفس النموذج: حقول بإطار، وصفوف قائمة بلا إطار.</li>
+            <li>نص الـ placeholder رمادي فاتح جدًا (تباين ضعيف).</li>
+            <li>زر + لـ «اسم العميل» و«الموظف المسؤول» رمادي باهت يبدو معطّلًا.</li>
+            <li>لا توجد إشارة للحقول الإجبارية.</li>
+          </ul>
+          <h4>من المحادثة</h4>
+          <div class="quote">«الحقول هنا ابد مو واضحة» — وفي النقاش: هل «قيمة المشروع» اختيار أم حقل كتابة؟ الرد: «قيمة انت تسجلها». يعني حتى الفريق نفسه لم يكن متأكدًا من نوع الحقل.</div>
+          <h4>الحل المقترح</h4>
+          <div class="box fix">توحيد كل الحقول على نمط واحد (حقل بإطار وعنوان ثابت فوقه مثل شاشة «إضافة عضو فريق»)، حقول المبالغ بعرض كامل مع وحدة العملة (د.ع)، تقوية تباين النص، ونجمة للحقول الإجبارية.</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 9 -->
+    <article class="issue" id="i9">
+      <div class="issue-head">
+        <div class="num">9</div>
+        <div>
+          <h3>حقل «الحالة» مكرر في نموذج المشروع رغم اختيارها من الرئيسية</h3>
+          <div class="chips"><span class="badge b-med">متوسطة</span><span class="tag">إضافة مشروع</span><span class="tag">تصميم + App</span></div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="shots">
+          <figure><img src="images/8.png" alt="الرئيسية مع فلتر ناشطة"><figcaption>الرئيسية: اخترت «ناشطة» ثم «إضافة مشروع جديد»</figcaption></figure>
+          <figure><img src="images/18.jpg" alt="محادثة عن الحالة"><figcaption>النموذج يطلب «الحالة» مرة ثانية</figcaption></figure>
+        </div>
+        <div class="details">
+          <h4>الوصف</h4>
+          <p>في الرئيسية يختار المستخدم تبويب الحالة (مثلًا «ناشطة») ويضغط «إضافة مشروع جديد» من داخل عمود هذه الحالة، لكن النموذج يطلب «الحالة» مرة أخرى كحقل فارغ في أعلى الصفحة. كما يوجد مربع «مؤرشفة» منفصل، رغم أن «مؤرشفة» موجودة أصلًا كحالة في فلاتر الرئيسية.</p>
+          <h4>من المحادثة</h4>
+          <div class="quote">«اني اصلا داختار الحالة من الهوم بيج ليش هنا هم يطلبها» — ورد الفريق: «ايضا هيك التصميم… بتحب بنعدلها».</div>
+          <h4>النتيجة المتوقعة</h4>
+          <div class="box expected">تمرير الحالة المختارة من الرئيسية وتعبئتها تلقائيًا في النموذج (مع إمكانية تغييرها)، وحذف مربع «مؤرشفة» من نموذج الإنشاء لأن المشروع الجديد لا يُنشأ مؤرشفًا.</div>
+          <h4>الحل المقترح</h4>
+          <div class="box fix">تمرير <code>status_id</code> كـ argument عند فتح شاشة الإضافة واستخدامه كقيمة افتراضية. هذا قرار تصميم — يحتاج موافقة.</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 10 -->
+    <article class="issue" id="i10">
+      <div class="issue-head">
+        <div class="num">10</div>
+        <div>
+          <h3>رسائل الخطأ تعرض نص السيرفر الخام للمستخدم</h3>
+          <div class="chips"><span class="badge b-med">متوسطة</span><span class="tag">كل التطبيق</span><span class="tag">App</span></div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="shots">
+          <figure><img src="images/2.jpg" alt="رسالة خطأ تقنية"><figcaption>رسالة PHP تقنية تظهر للمستخدم</figcaption></figure>
+        </div>
+        <div class="details">
+          <h4>الوصف</h4>
+          <p>كل نوافذ «حدث خطأ ما!» تعرض نص الاستثناء القادم من السيرفر كما هو: <code>Attempt to read property "id" on null</code> و <code>The route ... could not be found</code>. هذه رسائل للمطور، لا تفيد المستخدم وتكشف تفاصيل داخلية عن السيرفر.</p>
+          <h4>النتيجة المتوقعة</h4>
+          <div class="box expected">رسالة عربية مفهومة حسب نوع الخطأ: «تعذر تحميل البيانات، حاول مرة أخرى» (500)، «الخدمة غير متاحة حاليًا» (404)، «تحقق من اتصال الإنترنت» (timeout) — مع زر «إعادة المحاولة». ورسائل الـ validation (422) فقط تُعرض تفاصيلها.</div>
+          <h4>الحل المقترح</h4>
+          <div class="box fix">طبقة معالجة أخطاء موحدة (interceptor) تحوّل الـ status code لرسالة عربية، وتسجّل النص التقني في الـ logs فقط. وعلى السيرفر: <code>APP_DEBUG=false</code> في بيئة الإنتاج.</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 11 -->
+    <article class="issue" id="i11">
+      <div class="issue-head">
+        <div class="num">11</div>
+        <div>
+          <h3>أخطاء إملائية ونصوص إنجليزية في الواجهة</h3>
+          <div class="chips"><span class="badge b-low">منخفضة</span><span class="tag">متعدد</span><span class="tag">App</span></div>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="shots">
+          <figure><img src="images/5.jpg" alt="نصوص النموذج"><figcaption>نموذج إضافة مشروع</figcaption></figure>
+        </div>
+        <div class="details">
+          <h4>الملاحظات</h4>
+          <ul>
+            <li>«المبالغ المدفوع<b>ه</b>» ← الصحيح «المبالغ المدفوع<b>ة</b>».</li>
+            <li>placeholder «قيمة <b>المشاريع</b>» ← الصحيح «قيمة المشروع».</li>
+            <li>«<b>ا</b>ضافة مشروع جديد» / «<b>ا</b>ضافة وصف» بدون همزة، بينما الزر «<b>إ</b>ضافة» بالهمزة — توحيد إلى «إضافة».</li>
+            <li>«Refresh completed» بالإنجليزي في شاشة التابعين ← «تم التحديث».</li>
+            <li>«Standard Plan» في بطاقة الخطة بالإنجليزي ← اسم عربي أو ترجمة.</li>
+            <li>علامة النقطتين «اسم العميل :» فيها مسافة قبل «:» — توحيد التنسيق.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">ملحق: محادثة الفريق (مرجع)</h2>
+    <div class="gallery">
+      <figure><img src="images/19.jpg" alt=""><figcaption>«الحقول هنا ابد مو واضحة» — 1:45</figcaption></figure>
+      <figure><img src="images/18.jpg" alt=""><figcaption>تكرار الحالة — 1:46</figcaption></figure>
+      <figure><img src="images/17.jpg" alt=""><figcaption>البروفايل + «بتحب بنعدلها» — 1:48</figcaption></figure>
+      <figure><img src="images/16.jpg" alt=""><figcaption>قائمة العملاء الفارغة — 1:48</figcaption></figure>
+      <figure><img src="images/15.jpg" alt=""><figcaption>«اشرحلي اكتر» — 1:49</figcaption></figure>
+      <figure><img src="images/14.jpg" alt=""><figcaption>الخطط والحسابات — 1:52</figcaption></figure>
+      <figure><img src="images/13.jpg" alt=""><figcaption>إضافة أعضاء — 1:56</figcaption></figure>
+      <figure><img src="images/12.jpg" alt=""><figcaption>رقم الهاتف معطّل — 1:56</figcaption></figure>
+    </div>
+  </section>
+
+  <footer>تقرير مشاكل تطبيق أنجز — 2 ديسمبر 2026 · اضغط على أي صورة لتكبيرها</footer>
+</main>
+
+<div id="lb" role="dialog" aria-label="عرض الصورة"><img alt=""></div>
+<script>
+  const lb=document.getElementById('lb'), lbImg=lb.querySelector('img');
+  document.querySelectorAll('figure img').forEach(img=>img.addEventListener('click',()=>{lbImg.src=img.src;lb.classList.add('open')}));
+  lb.addEventListener('click',()=>lb.classList.remove('open'));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('open')});
+</script>
+</body>
+</html>
